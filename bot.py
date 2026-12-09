@@ -22,7 +22,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         'random': 'Дізнатися випадковий цікавий факт 🧠',
         'gpt': 'Задати питання чату GPT 🤖',
         'talk': 'Поговорити з відомою особистістю 👤',
-        'quiz': 'Взяти участь у квізі ❓'
+        'quiz': 'Взяти участь у квізі ❓',
+        'translate': 'Перекласти необхідний текст 🌍'
         # Додати команду в меню можна так:
         # 'command': 'button text'
 
@@ -67,6 +68,14 @@ async def plain_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE)
         response = await gpt_services[update.effective_user.id].add_message(update.message.text)
         await send_text(update, context, response)
 
+#translate mode
+async def translate(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat_status[update.effective_user.id] = "TRANSLATE"
+    await send_image(update, context, 'translate')
+    text = load_message('translate')
+    await send_text(update, context, text)
+    gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
+
 chat_gpt = ChatGptService(credentials.GPT_API_KEY)
 app = ApplicationBuilder().token(credentials.TELEGRAM_TOKEN).build()
 
@@ -75,6 +84,7 @@ app = ApplicationBuilder().token(credentials.TELEGRAM_TOKEN).build()
 app.add_handler(CommandHandler('start', start))
 app.add_handler(CommandHandler('random', random))
 app.add_handler(CommandHandler('gpt', gpt))
+app.add_handler(CommandHandler('translate', translate))
 
 app.add_handler(MessageHandler(filters.TEXT, plain_text_handler))
 
