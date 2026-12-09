@@ -43,7 +43,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         'gpt': 'Задати питання чату GPT 🤖',
         'talk': 'Поговорити з відомою особистістю 👤',
         'quiz': 'Взяти участь у квізі ❓',
-        'translate': 'Перекласти необхідний текст 🌍'
+        'translate': 'Перекласти необхідний текст 🌍',
+        'image': 'Аналізувати зображення 🖼'
         # Додати команду в меню можна так:
         # 'command': 'button text'
 
@@ -127,6 +128,10 @@ async def translate_text_handler(update: Update, context: ContextTypes.DEFAULT_T
 
     chat_status[update.effective_user.id] = "TRANSLATE"
 
+#image mode
+
+async def image(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    pass
 
 chat_gpt = ChatGptService(credentials.GPT_API_KEY)
 app = ApplicationBuilder().token(credentials.TELEGRAM_TOKEN).build()
@@ -137,6 +142,7 @@ app.add_handler(CommandHandler('start', start))
 app.add_handler(CommandHandler('random', random))
 app.add_handler(CommandHandler('gpt', gpt))
 app.add_handler(CommandHandler('translate', translate))
+app.add_handler(CommandHandler('image', image))
 
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, plain_text_handler))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, translate_text_handler), group=1)
