@@ -36,12 +36,19 @@ async def send_html(update: Update, context: ContextTypes.DEFAULT_TYPE,
 
 # надсилає в чат текстове повідомлення, та додає до нього кнопки
 async def send_text_buttons(update: Update, context: ContextTypes.DEFAULT_TYPE,
-                            text: str, buttons: dict) -> Message:
+                            text: str, buttons: dict, columns: int = 2) -> Message:
     text = text.encode('utf16', errors='surrogatepass').decode('utf16')
     keyboard = []
+    row = []
     for key, value in buttons.items():
         button = InlineKeyboardButton(str(value), callback_data=str(key))
-        keyboard.append([button])
+        row.append(button)
+        if len(row) == columns:
+            keyboard.append(row)
+            row = []
+
+    if row:
+        keyboard.append(row)
     reply_markup = InlineKeyboardMarkup(keyboard)
     return await context.bot.send_message(
         update.effective_message.chat_id,

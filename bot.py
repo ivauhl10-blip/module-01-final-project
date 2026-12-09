@@ -10,6 +10,44 @@ import credentials
 
 chat_status = {}
 gpt_services = {}
+translate_languages = {}
+translate_services = {}
+
+LANGUAGES = {
+    "translate_uk": "Ukrainian",
+    "translate_en": "English",
+    "translate_cs": "Czech",
+    "translate_pl": "Polish",
+    "translate_de": "German",
+    "translate_fr": "French",
+    "translate_es": "Spanish",
+    "translate_it": "Italian",
+    "translate_pt": "Portuguese",
+    "translate_nl": "Dutch",
+    "translate_sk": "Slovak",
+    "translate_ru": "Russian",
+    "translate_tr": "Turkish",
+    "translate_ja": "Japanese",
+    "translate_zh": "Chinese"
+}
+
+LANGUAGE_BUTTONS = {
+    "translate_uk": "🇺🇦 Українська",
+    "translate_en": "🇬🇧 Англійська",
+    "translate_cs": "🇨🇿 Чеська",
+    "translate_pl": "🇵🇱 Польська",
+    "translate_de": "🇩🇪 Німецька",
+    "translate_fr": "🇫🇷 Французька",
+    "translate_es": "🇪🇸 Іспанська",
+    "translate_it": "🇮🇹 Італійська",
+    "translate_pt": "🇵🇹 Португальська",
+    "translate_nl": "🇳🇱 Нідерландська",
+    "translate_sk": "🇸🇰 Словацька",
+    "translate_ru": "🇷🇺 Російська",
+    "translate_tr": "🇹🇷 Турецька",
+    "translate_ja": "🇯🇵 Японська",
+    "translate_zh": "🇨🇳 Китайська"
+}
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -73,7 +111,7 @@ async def translate(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat_status[update.effective_user.id] = "TRANSLATE"
     await send_image(update, context, 'translate')
     text = load_message('translate')
-    await send_text(update, context, text)
+    await send_text_buttons(update, context, text, LANGUAGE_BUTTONS)
     gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
 
 chat_gpt = ChatGptService(credentials.GPT_API_KEY)
