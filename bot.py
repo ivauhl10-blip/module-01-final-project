@@ -93,9 +93,14 @@ async def gpt(update: Update, context: ContextTypes.DEFAULT_TYPE):
     gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
 
 async def plain_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if chat_status[update.effective_user.id] == "GPT":
+    if chat_status[update.effective_user.id] == "GPT" or "TALK_PERSON":
         response = await gpt_services[update.effective_user.id].add_message(update.message.text)
-        await send_text(update, context, response)
+        if chat_status[update.effective_user.id] == "GPT":
+            await send_text(update, context, response)
+        if chat_status[update.effective_user.id] == "TALK_PERSON":
+            await send_text_buttons(update, context, response, {
+                "person_end": "Закінчити"
+            })
 
 
 #talk mode
@@ -108,7 +113,7 @@ async def talk(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await send_text_buttons(update, context, text, TALK_BUTTONS, columns = 2)
     gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
 
-async def person_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def talk_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     state = chat_status[update.effective_user.id]
     if not update.callback_query:
         return
@@ -121,21 +126,20 @@ async def person_buttons_query_handler(update: Update, context: ContextTypes.DEF
     prompt = load_prompt(str(update.callback_query.data))
     answer = await gpt_services[update.effective_user.id].send_question(prompt, "Текст: Доброго дня")
     await send_text_buttons(update, context, answer, {
-         "talk_end": "Закінчити"
+         "person_end": "Закінчити"
     })
 
-    # Очікуємо введення тексту
-    chat_status[update.effective_user.id] = "GPT"
+    chat_status[update.effective_user.id] = "TALK_PERSON"
 
-# async def talk_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
-#     state = chat_status[update.effective_user.id]
-#     if not update.callback_query:
-#         return
-#     if state != "TALK_PERSON":
-#         return
-#
-#     if update.callback_query.data == "talk_end":
-#         await start(update, context)
+async def person_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    state = chat_status[update.effective_user.id]
+    if not update.callback_query:
+        return
+    if state != "TALK_PERSON":
+        return
+
+    if update.callback_query.data == "person_end":
+        await start(update, context)
 
 #translate mode
 
@@ -161,7 +165,6 @@ async def language_buttons_query_handler(update: Update, context: ContextTypes.D
     text = load_message('translate')
     await send_text(update, context, text)
 
-    # Очікуємо введення тексту
     chat_status[update.effective_user.id] = "TRANSLATE_TEXT"
 
 async def translate_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -230,7 +233,8 @@ app.add_handler(MessageHandler(filters.PHOTO, image_handler))
 
 # Зареєструвати обробник колбеку можна так:
 app.add_handler(CallbackQueryHandler(random_buttons_query_handler, pattern='^random_.*'))
-app.add_handler(CallbackQueryHandler(person_buttons_query_handler, pattern='^talk_.*'))
+app.add_handler(CallbackQueryHandler(talk_buttons_query_handler, pattern='^talk_.*'))
+app.add_handler(CallbackQueryHandler(person_buttons_query_handler, pattern='^person_.*'))
 app.add_handler(CallbackQueryHandler(language_buttons_query_handler, pattern='^language_.*'))
 app.add_handler(CallbackQueryHandler(translate_buttons_query_handler, pattern='^translate_.*'))
 # app.add_handler(CallbackQueryHandler(default_callback_handler))
