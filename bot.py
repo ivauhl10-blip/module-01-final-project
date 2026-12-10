@@ -43,7 +43,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         'gpt': 'Задати питання чату GPT 🤖',
         'talk': 'Поговорити з відомою особистістю 👤',
         'quiz': 'Взяти участь у квізі ❓',
-        'translate': 'Перекласти необхідний текст 🌍'
+        'translate': 'Перекласти необхідний текст 🌍',
+        'image': 'Аналізувати зображення 🖼'
         # Додати команду в меню можна так:
         # 'command': 'button text'
 
@@ -142,6 +143,25 @@ async def translate_buttons_query_handler(update: Update, context: ContextTypes.
     elif update.callback_query.data == "translate_more":
         await translate(update, context)
 
+#image mode
+
+async def image(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat_status[update.effective_user.id] = "IMAGE"
+    gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
+    text = load_message('image')
+    await send_text(update, context, text)
+
+async def image_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if chat_status.get(update.effective_user.id) != "IMAGE":
+        return
+
+    photo = update.message.photo[-1]
+    telegram_file = await context.bot.get_file(photo.file_id)
+    image_bytes = bytes(await telegram_file.download_as_bytearray())
+
+    prompt = load_prompt('image')
+    answer = await gpt_services[update.effective_user.id].analyze_image(image_bytes, prompt)
+    await send_text(update, context, answer)
 
 chat_gpt = ChatGptService(credentials.GPT_API_KEY)
 app = ApplicationBuilder().token(credentials.TELEGRAM_TOKEN).build()
@@ -152,9 +172,11 @@ app.add_handler(CommandHandler('start', start))
 app.add_handler(CommandHandler('random', random))
 app.add_handler(CommandHandler('gpt', gpt))
 app.add_handler(CommandHandler('translate', translate))
+app.add_handler(CommandHandler('image', image))
 
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, plain_text_handler))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, translate_text_handler), group=1)
+app.add_handler(MessageHandler(filters.PHOTO, image_handler))
 
 # Зареєструвати обробник колбеку можна так:
 app.add_handler(CallbackQueryHandler(random_buttons_query_handler, pattern='^random_.*'))

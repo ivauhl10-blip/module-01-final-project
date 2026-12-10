@@ -1,5 +1,7 @@
 from openai import OpenAI
 import httpx as httpx
+import asyncio
+import base64
 
 
 class ChatGptService:
@@ -36,3 +38,24 @@ class ChatGptService:
         self.message_list.append({"role": "system", "content": prompt_text})
         self.message_list.append({"role": "user", "content": message_text})
         return await self.send_message_list()
+
+    async def analyze_image(self, image_bytes: bytes, prompt_text: str) -> str:
+        image_base64 = base64.b64encode(image_bytes).decode("utf-8")
+        image_url = f"data:image/jpeg;base64,{image_base64}"
+
+        message = {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": prompt_text},
+                {
+                    "type": "image_url",
+                    "image_url": {"url": image_url}
+                }
+            ]
+        }
+
+        completion = await asyncio.to_thread(self.client.chat.completions.create, model="gpt-5.6-luna", messages=[message])
+
+        return completion.choices[0].message.content or ""
+
+
