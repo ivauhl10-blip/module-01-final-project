@@ -40,6 +40,17 @@ TALK_BUTTONS = {
     "talk_tolkien": "Дж.Р.Р. Толкін"
 }
 
+QUIZ_BUTTONS = {
+    "quiz_geography": "🌍 Географія",
+    "quiz_history": "📜 Історія",
+    "quiz_science": "🔬 Наука",
+    "quiz_movies": "🎬 Кіно",
+    "quiz_sport": "⚽ Спорт",
+    "quiz_technology": "💻 Технології",
+    "quiz_art": "🎨 Мистецтво",
+    "quiz_literature": "📚 Література"
+}
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat_status[update.effective_user.id] = "DEFAULT"
     text = load_message('main')
@@ -141,6 +152,16 @@ async def person_buttons_query_handler(update: Update, context: ContextTypes.DEF
     if update.callback_query.data == "person_end":
         await start(update, context)
 
+#quiz mode
+
+async def quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat_status[update.effective_user.id] = "QUIZ"
+    await send_image(update, context, 'quiz')
+    text = load_message('quiz')
+
+    await send_text_buttons(update, context, text, QUIZ_BUTTONS, columns = 2)
+    gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
+
 #translate mode
 
 async def translate(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -224,6 +245,7 @@ app.add_handler(CommandHandler('start', start))
 app.add_handler(CommandHandler('random', random))
 app.add_handler(CommandHandler('gpt', gpt))
 app.add_handler(CommandHandler('talk', talk))
+app.add_handler(CommandHandler('quiz', quiz))
 app.add_handler(CommandHandler('translate', translate))
 app.add_handler(CommandHandler('image', image))
 
