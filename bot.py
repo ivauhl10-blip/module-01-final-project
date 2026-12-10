@@ -108,6 +108,35 @@ async def talk(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await send_text_buttons(update, context, text, TALK_BUTTONS, columns = 2)
     gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
 
+async def person_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    state = chat_status[update.effective_user.id]
+    if not update.callback_query:
+        return
+    if state != "TALK":
+        return
+
+    await update.callback_query.answer()
+
+    await send_image(update, context, str(update.callback_query.data))
+    prompt = load_prompt(str(update.callback_query.data))
+    answer = await gpt_services[update.effective_user.id].send_question(prompt, "Текст: Доброго дня")
+    await send_text_buttons(update, context, answer, {
+         "talk_end": "Закінчити"
+    })
+
+    # Очікуємо введення тексту
+    chat_status[update.effective_user.id] = "GPT"
+
+# async def talk_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+#     state = chat_status[update.effective_user.id]
+#     if not update.callback_query:
+#         return
+#     if state != "TALK_PERSON":
+#         return
+#
+#     if update.callback_query.data == "talk_end":
+#         await start(update, context)
+
 #translate mode
 
 async def translate(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -201,6 +230,7 @@ app.add_handler(MessageHandler(filters.PHOTO, image_handler))
 
 # Зареєструвати обробник колбеку можна так:
 app.add_handler(CallbackQueryHandler(random_buttons_query_handler, pattern='^random_.*'))
+app.add_handler(CallbackQueryHandler(person_buttons_query_handler, pattern='^talk_.*'))
 app.add_handler(CallbackQueryHandler(language_buttons_query_handler, pattern='^language_.*'))
 app.add_handler(CallbackQueryHandler(translate_buttons_query_handler, pattern='^translate_.*'))
 # app.add_handler(CallbackQueryHandler(default_callback_handler))
