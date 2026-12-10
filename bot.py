@@ -32,6 +32,14 @@ LANGUAGE_BUTTONS = {
 }
 
 
+TALK_BUTTONS = {
+    "talk_cobain": "Курт Кобейн",
+    "talk_hawking": "Стівен Гокінг",
+    "talk_nietzsche": "Фрідріх Ніцше",
+    "talk_queen": "Королева Єлизавета II",
+    "talk_tolkien": "Дж.Р.Р. Толкін"
+}
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat_status[update.effective_user.id] = "DEFAULT"
     text = load_message('main')
@@ -89,6 +97,17 @@ async def plain_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE)
         response = await gpt_services[update.effective_user.id].add_message(update.message.text)
         await send_text(update, context, response)
 
+
+#talk mode
+
+async def talk(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat_status[update.effective_user.id] = "TALK"
+    await send_image(update, context, 'talk')
+    text = load_message('talk')
+
+    await send_text_buttons(update, context, text, TALK_BUTTONS, columns = 2)
+    gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
+
 #translate mode
 
 async def translate(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -99,7 +118,7 @@ async def translate(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await send_text_buttons(update, context, text, LANGUAGE_BUTTONS, columns = 2)
     gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
 
-async def languages_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def language_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     state = chat_status[update.effective_user.id]
     if not update.callback_query:
         return
@@ -150,6 +169,7 @@ async def image(update: Update, context: ContextTypes.DEFAULT_TYPE):
     gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
     text = load_message('image')
     await send_text(update, context, text)
+    gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
 
 async def image_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if chat_status.get(update.effective_user.id) != "IMAGE":
@@ -171,6 +191,7 @@ app = ApplicationBuilder().token(credentials.TELEGRAM_TOKEN).build()
 app.add_handler(CommandHandler('start', start))
 app.add_handler(CommandHandler('random', random))
 app.add_handler(CommandHandler('gpt', gpt))
+app.add_handler(CommandHandler('talk', talk))
 app.add_handler(CommandHandler('translate', translate))
 app.add_handler(CommandHandler('image', image))
 
@@ -180,7 +201,7 @@ app.add_handler(MessageHandler(filters.PHOTO, image_handler))
 
 # Зареєструвати обробник колбеку можна так:
 app.add_handler(CallbackQueryHandler(random_buttons_query_handler, pattern='^random_.*'))
-app.add_handler(CallbackQueryHandler(languages_buttons_query_handler, pattern='^language_.*'))
+app.add_handler(CallbackQueryHandler(language_buttons_query_handler, pattern='^language_.*'))
 app.add_handler(CallbackQueryHandler(translate_buttons_query_handler, pattern='^translate_.*'))
 # app.add_handler(CallbackQueryHandler(default_callback_handler))
 app.run_polling()
