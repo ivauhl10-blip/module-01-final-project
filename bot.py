@@ -14,21 +14,21 @@ translate_languages = {}
 translate_services = {}
 
 LANGUAGE_BUTTONS = {
-    "translate_uk": "🇺🇦 Українська",
-    "translate_en": "🇬🇧 Англійська",
-    "translate_cs": "🇨🇿 Чеська",
-    "translate_pl": "🇵🇱 Польська",
-    "translate_de": "🇩🇪 Німецька",
-    "translate_fr": "🇫🇷 Французька",
-    "translate_es": "🇪🇸 Іспанська",
-    "translate_it": "🇮🇹 Італійська",
-    "translate_pt": "🇵🇹 Португальська",
-    "translate_nl": "🇳🇱 Нідерландська",
-    "translate_sk": "🇸🇰 Словацька",
-    "translate_ru": "🇷🇺 Російська",
-    "translate_tr": "🇹🇷 Турецька",
-    "translate_ja": "🇯🇵 Японська",
-    "translate_zh": "🇨🇳 Китайська"
+    "language_uk": "🇺🇦 Українська",
+    "language_en": "🇬🇧 Англійська",
+    "language_cs": "🇨🇿 Чеська",
+    "language_pl": "🇵🇱 Польська",
+    "language_de": "🇩🇪 Німецька",
+    "language_fr": "🇫🇷 Французька",
+    "language_es": "🇪🇸 Іспанська",
+    "language_it": "🇮🇹 Італійська",
+    "language_pt": "🇵🇹 Португальська",
+    "language_nl": "🇳🇱 Нідерландська",
+    "language_sk": "🇸🇰 Словацька",
+    "language_ru": "🇷🇺 Російська",
+    "language_tr": "🇹🇷 Турецька",
+    "language_ja": "🇯🇵 Японська",
+    "language_zh": "🇨🇳 Китайська"
 }
 
 
@@ -95,10 +95,10 @@ async def translate(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await send_image(update, context, 'translate')
     text = load_message('translate_buttons')
 
-    await send_text_buttons(update, context, text, LANGUAGE_BUTTONS)
+    await send_text_buttons(update, context, text, LANGUAGE_BUTTONS, columns = 2)
     gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
 
-async def translate_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def languages_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     state = chat_status[update.effective_user.id]
     if not update.callback_query:
         return
@@ -123,9 +123,24 @@ async def translate_text_handler(update: Update, context: ContextTypes.DEFAULT_T
 
     prompt = load_prompt('translate')
     answer = await gpt_services[update.effective_user.id].send_question(prompt, f"Мова: {language}, Текст: {user_text}")
-    await send_text(update, context, answer)
+    await send_text_buttons(update, context, answer, {
+        "translate_end": "Закінчити",
+        "translate_more": "Змінити мову"
+    })
 
     chat_status[update.effective_user.id] = "TRANSLATE"
+
+async def translate_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    state = chat_status[update.effective_user.id]
+    if not update.callback_query:
+        return
+    if state != "TRANSLATE":
+        return
+
+    if update.callback_query.data == "translate_end":
+        await start(update, context)
+    elif update.callback_query.data == "translate_more":
+        await translate(update, context)
 
 
 chat_gpt = ChatGptService(credentials.GPT_API_KEY)
@@ -143,6 +158,7 @@ app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, translate_text_h
 
 # Зареєструвати обробник колбеку можна так:
 app.add_handler(CallbackQueryHandler(random_buttons_query_handler, pattern='^random_.*'))
+app.add_handler(CallbackQueryHandler(languages_buttons_query_handler, pattern='^language_.*'))
 app.add_handler(CallbackQueryHandler(translate_buttons_query_handler, pattern='^translate_.*'))
 # app.add_handler(CallbackQueryHandler(default_callback_handler))
 app.run_polling()
