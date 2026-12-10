@@ -131,7 +131,24 @@ async def translate_text_handler(update: Update, context: ContextTypes.DEFAULT_T
 #image mode
 
 async def image(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    pass
+    chat_status[update.effective_user.id] = "IMAGE"
+    gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
+    text = load_message('image')
+    await send_text(update, context, text)
+
+async def image_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+
+    if chat_status.get(user_id) != "IMAGE":
+        return
+
+    photo = update.message.photo[-1]
+    telegram_file = await context.bot.get_file(photo.file_id)
+    image_bytes = bytes(await telegram_file.download_as_bytearray())
+
+    prompt = load_prompt('image')
+    answer = await gpt_services[user_id].analyze_image(image_bytes, prompt)
+    await send_text(update, context, answer)
 
 chat_gpt = ChatGptService(credentials.GPT_API_KEY)
 app = ApplicationBuilder().token(credentials.TELEGRAM_TOKEN).build()
@@ -146,6 +163,7 @@ app.add_handler(CommandHandler('image', image))
 
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, plain_text_handler))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, translate_text_handler), group=1)
+app.add_handler(MessageHandler(filters.PHOTO, image_handler))
 
 # Зареєструвати обробник колбеку можна так:
 app.add_handler(CallbackQueryHandler(random_buttons_query_handler, pattern='^random_.*'))
