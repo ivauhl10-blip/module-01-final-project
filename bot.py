@@ -60,7 +60,7 @@ async def random(update: Update, context: ContextTypes.DEFAULT_TYPE):
     answer = await chat_gpt.send_question(prompt, "Дай факт")
     await send_text_buttons(update, context, answer,{
         "random_end": "Закінчити",
-        "random_more": "Хочу ще факт"
+        "random_more": "Хочу ще"
     })
 
 async def random_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -137,9 +137,7 @@ async def image(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await send_text(update, context, text)
 
 async def image_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    user_id = update.effective_user.id
-
-    if chat_status.get(user_id) != "IMAGE":
+    if chat_status.get(update.effective_user.id) != "IMAGE":
         return
 
     photo = update.message.photo[-1]
@@ -147,7 +145,7 @@ async def image_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     image_bytes = bytes(await telegram_file.download_as_bytearray())
 
     prompt = load_prompt('image')
-    answer = await gpt_services[user_id].analyze_image(image_bytes, prompt)
+    answer = await gpt_services[update.effective_user.id].analyze_image(image_bytes, prompt)
     await send_text(update, context, answer)
 
 chat_gpt = ChatGptService(credentials.GPT_API_KEY)
