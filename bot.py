@@ -41,14 +41,9 @@ TALK_BUTTONS = {
 }
 
 QUIZ_BUTTONS = {
-    "quiz_geography": "🌍 Географія",
-    "quiz_history": "📜 Історія",
-    "quiz_science": "🔬 Наука",
-    "quiz_movies": "🎬 Кіно",
-    "quiz_sport": "⚽ Спорт",
-    "quiz_technology": "💻 Технології",
-    "quiz_art": "🎨 Мистецтво",
-    "quiz_literature": "📚 Література"
+    "quiz_prog": "💻 Програмування (Python)",
+    "quiz_math": "📐 Математичні теорії",
+    "quiz_biology": "🧬 Біологія"
 }
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -159,7 +154,7 @@ async def quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await send_image(update, context, 'quiz')
     text = load_message('quiz')
 
-    await send_text_buttons(update, context, text, QUIZ_BUTTONS, columns = 2)
+    await send_text_buttons(update, context, text, QUIZ_BUTTONS)
     gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
 
 #translate mode
