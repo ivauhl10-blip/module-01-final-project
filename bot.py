@@ -73,8 +73,8 @@ async def random(update: Update, context: ContextTypes.DEFAULT_TYPE):
     prompt = load_prompt('random')
     answer = await chat_gpt.send_question(prompt, "Дай факт")
     await send_text_buttons(update, context, answer,{
-        "random_end": "Закінчити",
-        "random_more": "Хочу ще факт"
+        "random_end": "🏁 Закінчити",
+        "random_more": "➡️ Хочу ще факт"
     })
 
 async def random_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -105,7 +105,7 @@ async def plain_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE)
             await send_text(update, context, response)
         if chat_status[update.effective_user.id] == "TALK_PERSON":
             await send_text_buttons(update, context, response, {
-                "person_end": "Закінчити"
+                "person_end": "🏁 Закінчити"
             })
 
 
@@ -132,7 +132,7 @@ async def talk_buttons_query_handler(update: Update, context: ContextTypes.DEFAU
     prompt = load_prompt(str(update.callback_query.data))
     answer = await gpt_services[update.effective_user.id].send_question(prompt, "Текст: Доброго дня")
     await send_text_buttons(update, context, answer, {
-         "person_end": "Закінчити"
+         "person_end": "🏁 Закінчити"
     })
 
     chat_status[update.effective_user.id] = "TALK_PERSON"
@@ -156,6 +156,23 @@ async def quiz(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     await send_text_buttons(update, context, text, QUIZ_BUTTONS)
     gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
+
+async def quiz_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    state = chat_status[update.effective_user.id]
+    if not update.callback_query:
+        return
+    if state != "QUIZ":
+        return
+
+    prompt = load_prompt("quiz")
+    answer = await gpt_services[update.effective_user.id].send_question(prompt, f"Тема: {update.callback_query.data}")
+    await send_text_buttons(update, context, answer, {
+        "quiz_more": "➡️ Наступне питання",
+        "quiz_change": "🔄 Змінити тему",
+        "quiz_finish": "🏁 Закінчити квіз"
+    })
+
+    chat_status[update.effective_user.id] = "QUIZ_START"
 
 #translate mode
 
@@ -192,8 +209,8 @@ async def translate_text_handler(update: Update, context: ContextTypes.DEFAULT_T
     prompt = load_prompt('translate')
     answer = await gpt_services[update.effective_user.id].send_question(prompt, f"Мова: {language}, Текст: {user_text}")
     await send_text_buttons(update, context, answer, {
-        "translate_end": "Закінчити",
-        "translate_more": "Змінити мову"
+        "translate_end": "🏁 Закінчити",
+        "translate_more": "🔄 Змінити мову"
     })
 
     chat_status[update.effective_user.id] = "TRANSLATE"
@@ -252,6 +269,7 @@ app.add_handler(MessageHandler(filters.PHOTO, image_handler))
 app.add_handler(CallbackQueryHandler(random_buttons_query_handler, pattern='^random_.*'))
 app.add_handler(CallbackQueryHandler(talk_buttons_query_handler, pattern='^talk_.*'))
 app.add_handler(CallbackQueryHandler(person_buttons_query_handler, pattern='^person_.*'))
+app.add_handler(CallbackQueryHandler(quiz_buttons_query_handler, pattern='^quiz_.*'))
 app.add_handler(CallbackQueryHandler(language_buttons_query_handler, pattern='^language_.*'))
 app.add_handler(CallbackQueryHandler(translate_buttons_query_handler, pattern='^translate_.*'))
 # app.add_handler(CallbackQueryHandler(default_callback_handler))
