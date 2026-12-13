@@ -15,15 +15,8 @@ def dialog_user_info_to_str(user_data) -> str:
 # надсилає в чат текстове повідомлення
 async def send_text(update: Update, context: ContextTypes.DEFAULT_TYPE,
                     text: str) -> Message:
-    if text.count('_') % 2 != 0:
-        message = f"Рядок '{text}' є невалідним з точки зору markdown. Скористайтеся методом send_html()"
-        print(message)
-        return await update.message.reply_text(message)
-
     text = text.encode('utf16', errors='surrogatepass').decode('utf16')
-    return await context.bot.send_message(chat_id=update.effective_chat.id,
-                                          text=text,
-                                          parse_mode=ParseMode.MARKDOWN)
+    return await context.bot.send_message(chat_id=update.effective_chat.id, text=text)
 
 
 # надсилає в чат html повідомлення
