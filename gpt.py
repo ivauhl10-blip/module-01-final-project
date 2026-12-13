@@ -34,7 +34,6 @@ class ChatGptService:
         return await self.send_message_list()
 
     async def send_question(self, prompt_text: str, message_text: str) -> str:
-        self.message_list.clear()
         self.message_list.append({"role": "system", "content": prompt_text})
         self.message_list.append({"role": "user", "content": message_text})
         return await self.send_message_list()
