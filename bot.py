@@ -1,11 +1,8 @@
-from unittest.mock import DEFAULT
-
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CallbackQueryHandler, ContextTypes, CommandHandler, MessageHandler
 from telegram.ext import filters
 from gpt import ChatGptService
-from util import (load_message, send_text, send_image, show_main_menu,
-                  default_callback_handler, load_prompt, send_text_buttons, Dialog)
+from util import (load_message, send_text, send_image, show_main_menu, load_prompt, send_text_buttons)
 import credentials
 
 chat_status = {}
@@ -29,7 +26,6 @@ LANGUAGE_BUTTONS = {
     "language_ja": "🇯🇵 Японська",
     "language_zh": "🇨🇳 Китайська"
 }
-
 
 TALK_BUTTONS = {
     "talk_cobain": "Курт Кобейн",

@@ -1,15 +1,7 @@
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Message, \
     BotCommand, MenuButtonCommands, BotCommandScopeChat, MenuButtonDefault
 from telegram import Update
-from telegram.constants import ParseMode
 from telegram.ext import ContextTypes
-
-
-# конвертує об'єкт user в рядок
-def dialog_user_info_to_str(user_data) -> str:
-    mapper = {'language_from': 'Мова оригіналу', 'language_to': 'Мова перекладу',
-              'text_to_translate': 'Текст для перекладу'}
-    return '\n'.join(map(lambda k, v: (mapper[k], v), user_data.items()))
 
 
 # надсилає в чат текстове повідомлення
@@ -17,14 +9,6 @@ async def send_text(update: Update, context: ContextTypes.DEFAULT_TYPE,
                     text: str) -> Message:
     text = text.encode('utf16', errors='surrogatepass').decode('utf16')
     return await context.bot.send_message(chat_id=update.effective_chat.id, text=text)
-
-
-# надсилає в чат html повідомлення
-async def send_html(update: Update, context: ContextTypes.DEFAULT_TYPE,
-                    text: str) -> Message:
-    text = text.encode('utf16', errors='surrogatepass').decode('utf16')
-    return await context.bot.send_message(chat_id=update.effective_chat.id,
-                                          text=text, parse_mode=ParseMode.HTML)
 
 
 # надсилає в чат текстове повідомлення, та додає до нього кнопки
@@ -87,14 +71,3 @@ def load_prompt(name):
     with open("resources/prompts/" + name + ".txt", "r",
               encoding="utf8") as file:
         return file.read()
-
-
-async def default_callback_handler(update: Update,
-                                   context: ContextTypes.DEFAULT_TYPE):
-    await update.callback_query.answer()
-    query = update.callback_query.data
-    await send_html(update, context, f'You have pressed button with {query} callback')
-
-
-class Dialog:
-    pass
