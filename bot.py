@@ -98,7 +98,7 @@ async def gpt(update: Update, context: ContextTypes.DEFAULT_TYPE):
     gpt_services[update.effective_user.id] = ChatGptService(credentials.GPT_API_KEY)
 
 async def plain_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if chat_status.get(update.effective_user.id) in ("GPT", "TALK_PERSON", "QUIZ_FINISH"):
+    if chat_status.get(update.effective_user.id) in ("GPT", "TALK_PERSON", "QUIZ_ANSWER"):
         response = await gpt_services[update.effective_user.id].add_message(update.message.text)
         if chat_status[update.effective_user.id] == "GPT":
             await send_text(update, context, response)
@@ -106,7 +106,8 @@ async def plain_text_handler(update: Update, context: ContextTypes.DEFAULT_TYPE)
             await send_text_buttons(update, context, response, {
                 "person_end": "🏁 Закінчити"
             })
-        if chat_status[update.effective_user.id] == "QUIZ_FINISH":
+        if chat_status[update.effective_user.id] == "QUIZ_ANSWER":
+            chat_status[update.effective_user.id] = "QUIZ_FINISH"
             await send_text_buttons(update, context, response, {
                 "topic_more": "➡️ Наступне питання",
                 "topic_change": "🔄 Змінити тему",
@@ -174,7 +175,7 @@ async def quiz_buttons_query_handler(update: Update, context: ContextTypes.DEFAU
     answer = await gpt_services[update.effective_user.id].send_question(prompt, f"Тема: {update.callback_query.data}")
     await send_text(update, context, answer)
 
-    chat_status[update.effective_user.id] = "QUIZ_FINISH"
+    chat_status[update.effective_user.id] = "QUIZ_ANSWER"
 
 async def topic_buttons_query_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     state = chat_status[update.effective_user.id]
